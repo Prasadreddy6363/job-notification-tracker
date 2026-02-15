@@ -1,0 +1,23 @@
+KODNEST PREMIUM BUILD SYSTEM - LAUNCH INSTRUCTIONS
+
+TO ACCESS THE SYSTEM:
+
+Method 1: Double-click the batch file
+- Navigate to: c:\Users\Prasad\OneDrive\Documents\Job Notification Tracker\kodnest-design-system
+- Double-click on: OPEN-KODNEST-SYSTEM.bat
+- The system will start and be available at: http://localhost:3000
+
+Method 2: Command line
+- Open Command Prompt or PowerShell
+- Navigate to the project directory:
+  cd "c:\Users\Prasad\OneDrive\Documents\Job Notification Tracker\kodnest-design-system"
+- Run: npm start
+- Access the system at: http://localhost:3000
+
+FEATURES:
+- Complete design system showcase
+- Component examples and documentation
+- Live preview of all UI elements
+- Responsive layout demonstration
+
+To stop the system, press Ctrl+C in the terminal window.

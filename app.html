@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KodNest Premium Build System</title>
+  <link rel="stylesheet" href="./styles/design-tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/utilities.css">
+  <style>
+    /* Navigation styles */
+    .top-nav {
+      background-color: var(--card-background);
+      border-bottom: 1px solid var(--border-color);
+      padding: var(--spacing-sm) var(--spacing-md);
+    }
+
+    .nav-container {
+      max-width: var(--content-max-width);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: var(--spacing-lg);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--primary-text-color);
+      padding: var(--spacing-xs) 0;
+      position: relative;
+      font-size: var(--font-size-md);
+    }
+
+    .nav-link.active {
+      color: var(--accent-color);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--accent-color);
+    }
+
+    .nav-link:hover {
+      color: var(--accent-color);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      padding: var(--spacing-xs);
+    }
+
+    .hamburger span {
+      width: 25px;
+      height: 3px;
+      background-color: var(--primary-text-color);
+      margin: 3px 0;
+      transition: 0.3s;
+    }
+
+    /* Page content */
+    .page-content {
+      max-width: var(--content-max-width);
+      margin: var(--spacing-xl) auto;
+      padding: 0 var(--spacing-sm);
+    }
+
+    .page-content h1 {
+      margin-bottom: var(--spacing-sm);
+      font-size: var(--font-size-xxl);
+    }
+
+    .page-subtext {
+      color: var(--secondary-text-color);
+      font-size: var(--font-size-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 768px) {
+      .nav-links {
+        position: fixed;
+        top: 70px;
+        left: -100%;
+        width: 100%;
+        height: calc(100vh - 70px);
+        background-color: var(--card-background);
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: var(--spacing-lg);
+        transition: 0.3s;
+      }
+
+      .nav-links.active {
+        left: 0;
+      }
+
+      .nav-link {
+        padding: var(--spacing-md) 0;
+        font-size: var(--font-size-lg);
+      }
+
+      .hamburger {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="nav-container">
+      <div class="logo">
+        <h2>KodNest</h2>
+      </div>
+      
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#dashboard" class="nav-link active" onclick="navigateTo('dashboard')">Dashboard</a></li>
+        <li><a href="#saved" class="nav-link" onclick="navigateTo('saved')">Saved</a></li>
+        <li><a href="#digest" class="nav-link" onclick="navigateTo('digest')">Digest</a></li>
+        <li><a href="#settings" class="nav-link" onclick="navigateTo('settings')">Settings</a></li>
+        <li><a href="#proof" class="nav-link" onclick="navigateTo('proof')">Proof</a></li>
+      </ul>
+      
+      <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main id="mainContent">
+    <!-- Dashboard Page (Default) -->
+    <div class="page-content" id="dashboard-page">
+      <h1>Dashboard</h1>
+      <p class="page-subtext">This section will be built in the next step.</p>
+    </div>
+    
+    <!-- Other Pages (Hidden by default) -->
+    <div class="page-content" id="saved-page" style="display: none;">
+      <h1>Saved</h1>
+      <p class="page-subtext">This section will be built in the next step.</p>
+    </div>
+    
+    <div class="page-content" id="digest-page" style="display: none;">
+      <h1>Digest</h1>
+      <p class="page-subtext">This section will be built in the next step.</p>
+    </div>
+    
+    <div class="page-content" id="settings-page" style="display: none;">
+      <h1>Settings</h1>
+      <p class="page-subtext">This section will be built in the next step.</p>
+    </div>
+    
+    <div class="page-content" id="proof-page" style="display: none;">
+      <h1>Proof</h1>
+      <p class="page-subtext">This section will be built in the next step.</p>
+    </div>
+  </main>
+
+  <script>
+    function navigateTo(page) {
+      // Hide all pages
+      const pages = document.querySelectorAll('.page-content');
+      pages.forEach(p => p.style.display = 'none');
+      
+      // Show selected page
+      document.getElementById(`${page}-page`).style.display = 'block';
+      
+      // Update active nav link
+      const links = document.querySelectorAll('.nav-link');
+      links.forEach(link => link.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      
+      // Close mobile menu if open
+      document.getElementById('navLinks').classList.remove('active');
+    }
+    
+    function toggleMobileMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+    
+    // Handle initial load - show dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set dashboard as active on initial load
+      document.querySelector('.nav-link[href="#dashboard"]').classList.add('active');
+    });
+    
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const navLinks = document.getElementById('navLinks');
+      const hamburger = document.getElementById('hamburger');
+      
+      if (window.innerWidth <= 768 && 
+          !navLinks.contains(event.target) && 
+          !hamburger.contains(event.target) &&
+          navLinks.classList.contains('active')) {
+        navLinks.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>

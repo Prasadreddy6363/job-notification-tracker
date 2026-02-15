@@ -1,0 +1,25 @@
+{
+  "name": "kodnest-premium-build-system",
+  "version": "1.0.0",
+  "description": "A premium SaaS design system for serious B2C product companies",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve -s .",
+    "dev": "live-server --port=3000",
+    "build": "echo 'Build process configured'",
+    "test": "echo 'Tests will be added'"
+  },
+  "keywords": [
+    "design-system",
+    "saas",
+    "ui-kit",
+    "premium",
+    "enterprise"
+  ],
+  "author": "KodNest",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.0",
+    "live-server": "^1.2.2"
+  }
+}

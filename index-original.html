@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Notification Tracker - With Status Tracking</title>
+  <link rel="stylesheet" href="./styles/design-tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <link rel="stylesheet" href="./styles/utilities.css">
+  <style>
+    /* Navigation styles */
+    .top-nav {
+      background-color: var(--card-background);
+      border-bottom: 1px solid var(--border-color);
+      padding: var(--spacing-sm) var(--spacing-md);
+    }
+
+    .nav-container {
+      max-width: var(--content-max-width);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: var(--spacing-lg);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--primary-text-color);
+      padding: var(--spacing-xs) 0;
+      position: relative;
+      font-size: var(--font-size-md);
+    }
+
+    .nav-link.active {
+      color: var(--accent-color);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--accent-color);
+    }
+
+    .nav-link:hover {
+      color: var(--accent-color);
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      padding: var(--spacing-xs);
+    }
+
+    .hamburger span {
+      width: 25px;
+      height: 3px;
+      background-color: var(--primary-text-color);
+      margin: 3px 0;
+      transition: 0.3s;
+    }
+
+    /* Page content */
+    .page-content {
+      max-width: var(--content-max-width);
+      margin: 0 auto;
+      padding: 0 var(--spacing-sm);
+    }
+
+    .page-content h1 {
+      margin-bottom: var(--spacing-sm);
+      font-size: var(--font-size-xxl);
+    }
+
+    .page-subtext {
+      color: var(--secondary-text-color);
+      font-size: var(--font-size-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .landing-section {
+      text-align: center;
+      padding: var(--spacing-xl) var(--spacing-md);
+      max-width: var(--content-max-width);
+      margin: 0 auto;
+    }
+
+    .cta-button {
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      padding: var(--spacing-sm) var(--spacing-lg);
+      font-size: var(--font-size-md);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: background-color var(--transition-normal);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .cta-button:hover {
+      background-color: #a61414;
+    }
+
+    .settings-form {
+      max-width: 600px;
+      margin: var(--spacing-lg) auto;
+    }
+
+    .form-group {
+      margin-bottom: var(--spacing-md);
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: var(--spacing-xs);
+      font-weight: bold;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-xl) 0;
+    }
+
+    .empty-state h2 {
+      margin-bottom: var(--spacing-sm);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .filter-row {
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+    }
+    
+    .filter-row > * {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    /* Job Cards */
+    .jobs-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+      gap: var(--spacing-md);
+    }
+    
+    .job-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .job-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--spacing-sm);
+      padding-bottom: var(--spacing-xs);
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .job-card-header h3 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+      flex: 1;
+    }
+    
+    .source-badge {
+      background-color: var(--accent-color);
+      color: white;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+      font-weight: bold;
+    }
+    
+    .job-card-body {
+      flex: 1;
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .job-company {
+      font-weight: bold;
+      margin-bottom: var(--spacing-xs);
+      color: var(--primary-text-color);
+    }
+    
+    .job-location-mode {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-sm);
+    }
+    
+    .job-location-mode .location,
+    .job-location-mode .mode {
+      display: inline-block;
+      background-color: var(--hover-color);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+    }
+    
+    .job-meta {
+      display: flex;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .job-meta .experience,
+    .job-meta .salary {
+      display: inline-block;
+      background-color: #e6f7ff;
+      color: #1890ff;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+    }
+    
+    .job-posted {
+      color: var(--secondary-text-color);
+      font-size: var(--font-size-sm);
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .job-card-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+    }
+    
+    .job-card-actions .btn {
+      flex: 1;
+    }
+    
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+    
+    .close-modal {
+      font-size: var(--font-size-xl);
+      cursor: pointer;
+      padding: var(--spacing-xs);
+    }
+    
+    .modal-body {
+      padding: var(--spacing-md);
+    }
+    
+    .modal-company {
+      font-weight: bold;
+      font-size: var(--font-size-md);
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .modal-location,
+    .modal-experience {
+      color: var(--secondary-text-color);
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .modal-description h4,
+    .modal-skills h4 {
+      margin-top: 0;
+      margin-bottom: var(--spacing-sm);
+    }
+    
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+    }
+    
+    .skill-tag {
+      display: inline-block;
+      background-color: var(--hover-color);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+    }
+    
+    .modal-footer {
+      display: flex;
+      gap: var(--spacing-sm);
+      justify-content: flex-end;
+      margin-top: var(--spacing-md);
+      padding-top: var(--spacing-md);
+      border-top: 1px solid var(--border-color);
+    }
+    
+    /* Slider */
+    .slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border-color);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      cursor: pointer;
+    }
+    
+    .slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      cursor: pointer;
+    }
+    
+    .slider-value {
+      margin-top: var(--spacing-xs);
+      font-size: var(--font-size-sm);
+      color: var(--secondary-text-color);
+    }
+    
+    /* Checkbox group */
+    .checkbox-group {
+      display: flex;
+      gap: var(--spacing-md);
+      flex-wrap: wrap;
+    }
+    
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0;
+    }
+    
+    /* Match score badge */
+    .match-score {
+      display: inline-block;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+      font-weight: bold;
+      margin-left: var(--spacing-sm);
+    }
+    
+    .match-score.high {
+      background-color: #4caf50;
+      color: white;
+    }
+    
+    .match-score.medium {
+      background-color: #ffc107;
+      color: #333;
+    }
+    
+    .match-score.neutral {
+      background-color: #9e9e9e;
+      color: white;
+    }
+    
+    .match-score.low {
+      background-color: #e0e0e0;
+      color: #666;
+    }
+    
+    /* Banner */
+    .banner {
+      background-color: var(--hover-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      margin-bottom: var(--spacing-md);
+      text-align: center;
+    }
+    
+    /* Toggle switch */
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+      padding: var(--spacing-sm);
+      background-color: var(--hover-color);
+      border-radius: var(--border-radius);
+    }
+    
+    .toggle-label {
+      margin-right: var(--spacing-sm);
+      font-weight: bold;
+    }
+    
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider-toggle {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    
+    .slider-toggle:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider-toggle {
+      background-color: var(--accent-color);
+    }
+    
+    input:checked + .slider-toggle:before {
+      transform: translateX(26px);
+    }
+
+    /* Digest card */
+    .digest-card {
+      background-color: white;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-lg);
+      margin-bottom: var(--spacing-md);
+    }
+    
+    .digest-header {
+      text-align: center;
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .digest-header h2 {
+      margin: 0 0 var(--spacing-sm) 0;
+      font-size: var(--font-size-xl);
+      color: var(--primary-text-color);
+    }
+    
+    .digest-jobs-list {
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .digest-job {
+      padding: var(--spacing-md) 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .digest-job:last-child {
+      border-bottom: none;
+    }
+    
+    .digest-job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .digest-job-title {
+      font-weight: bold;
+      font-size: var(--font-size-md);
+      margin: 0;
+    }
+    
+    .digest-job-match {
+      background-color: var(--hover-color);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+    }
+    
+    .digest-job-company {
+      color: var(--primary-text-color);
+      font-weight: 600;
+      margin: var(--spacing-xs) 0;
+    }
+    
+    .digest-job-details {
+      display: flex;
+      gap: var(--spacing-md);
+      margin: var(--spacing-xs) 0;
+      color: var(--secondary-text-color);
+      font-size: var(--font-size-sm);
+    }
+    
+    .digest-job-actions {
+      margin-top: var(--spacing-sm);
+    }
+    
+    .digest-footer {
+      text-align: center;
+      padding-top: var(--spacing-md);
+      border-top: 1px solid var(--border-color);
+      color: var(--secondary-text-color);
+      font-size: var(--font-size-sm);
+    }
+    
+    .digest-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-sm);
+    }
+    
+    .simulation-note {
+      text-align: center;
+    }
+    
+    /* Status badges */
+    .status-badge {
+      display: inline-block;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+      font-weight: bold;
+      margin-left: var(--spacing-sm);
+    }
+    
+    .status-badge.not-applied {
+      background-color: #9e9e9e;
+      color: white;
+    }
+    
+    .status-badge.applied {
+      background-color: #2196f3;
+      color: white;
+    }
+    
+    .status-badge.rejected {
+      background-color: #f44336;
+      color: white;
+    }
+    
+    .status-badge.selected {
+      background-color: #4caf50;
+      color: white;
+    }
+    
+    /* Status filter */
+    .status-filter {
+      margin-left: var(--spacing-sm);
+    }
+    
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--card-background);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-md);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .toast.show {
+      opacity: 1;
+    }
+    
+    /* Recent status updates */
+    .recent-status-updates {
+      margin-top: var(--spacing-lg);
+      padding-top: var(--spacing-md);
+      border-top: 1px solid var(--border-color);
+    }
+    
+    .recent-status-item {
+      padding: var(--spacing-sm) 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .recent-status-item:last-child {
+      border-bottom: none;
+    }
+    
+    .recent-status-title {
+      font-weight: bold;
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .recent-status-info {
+      display: flex;
+      gap: var(--spacing-md);
+      font-size: var(--font-size-sm);
+      color: var(--secondary-text-color);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .jobs-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .filter-row {
+        flex-direction: column;
+      }
+      
+      .filter-row > * {
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="top-nav">
+    <div class="nav-container">
+      <div class="logo">
+        <h2>Job Tracker</h2>
+      </div>
+      
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#dashboard" class="nav-link" onclick="navigateTo('dashboard')">Dashboard</a></li>
+        <li><a href="#saved" class="nav-link" onclick="navigateTo('saved')">Saved</a></li>
+        <li><a href="#digest" class="nav-link" onclick="navigateTo('digest')">Digest</a></li>
+        <li><a href="#settings" class="nav-link" onclick="navigateTo('settings')">Settings</a></li>
+        <li><a href="#proof" class="nav-link" onclick="navigateTo('proof')">Proof</a></li>
+      </ul>
+      
+      <div class="hamburger" id="hamburger" onclick="toggleMobileMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main id="mainContent">
+    <!-- Landing Page -->
+    <div class="landing-section" id="landing-page">
+      <h1>Stop Missing The Right Jobs.</h1>
+      <p class="page-subtext">Precision-matched job discovery delivered daily at 9AM.</p>
+      <a href="#settings" class="cta-button" onclick="navigateTo('settings')">Start Tracking</a>
+    </div>
+    
+    <!-- Dashboard Page (/dashboard) -->
+    <div class="page-content" id="dashboard-page" style="display: none;">
+      <h1>Dashboard</h1>
+      
+      <!-- Preferences banner if not set -->
+      <div id="preferencesBanner" class="banner" style="display: none;">
+        Set your preferences to activate intelligent matching.
+      </div>
+      
+      <!-- Show only matches toggle -->
+      <div class="toggle-container">
+        <span class="toggle-label">Show only jobs above my threshold</span>
+        <label class="switch">
+          <input type="checkbox" id="showOnlyMatchesToggle" onchange="applyFilters()">
+          <span class="slider-toggle"></span>
+        </label>
+      </div>
+      
+      <!-- Filter Bar -->
+      <div class="filter-bar card">
+        <div class="filter-row">
+          <input type="text" class="input-field" placeholder="Search keywords..." id="keywordFilter" oninput="applyFilters()">
+          
+          <select class="input-field" id="locationFilter" onchange="applyFilters()">
+            <option value="">All Locations</option>
+            <option value="Bangalore">Bangalore</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Pune">Pune</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Gurgaon">Gurgaon</option>
+            <option value="Noida">Noida</option>
+          </select>
+          
+          <select class="input-field" id="modeFilter" onchange="applyFilters()">
+            <option value="">All Modes</option>
+            <option value="Remote">Remote</option>
+            <option value="Hybrid">Hybrid</option>
+            <option value="Onsite">Onsite</option>
+          </select>
+          
+          <select class="input-field" id="experienceFilter" onchange="applyFilters()">
+            <option value="">All Experience</option>
+            <option value="Fresher">Fresher</option>
+            <option value="0-1">0-1 Years</option>
+            <option value="1-3">1-3 Years</option>
+            <option value="3-5">3-5 Years</option>
+          </select>
+          
+          <select class="input-field" id="sourceFilter" onchange="applyFilters()">
+            <option value="">All Sources</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Naukri">Naukri</option>
+            <option value="Indeed">Indeed</option>
+          </select>
+          
+          <!-- Status filter -->
+          <select class="input-field status-filter" id="statusFilter" onchange="applyFilters()">
+            <option value="">All Statuses</option>
+            <option value="Not Applied">Not Applied</option>
+            <option value="Applied">Applied</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Selected">Selected</option>
+          </select>
+          
+          <select class="input-field" id="sortFilter" onchange="applyFilters()">
+            <option value="latest">Sort: Latest</option>
+            <option value="match-score">Match Score</option>
+            <option value="oldest">Sort: Oldest</option>
+            <option value="salary-high">Salary: High to Low</option>
+            <option value="salary-low">Salary: Low to High</option>
+          </select>
+        </div>
+      </div>
+      
+      <!-- Jobs Container -->
+      <div id="dashboard-jobs-container" class="jobs-container">
+        <!-- Jobs will be loaded here by JavaScript -->
+      </div>
+    </div>
+    
+    <!-- Settings Page (/settings) -->
+    <div class="page-content" id="settings-page" style="display: none;">
+      <h1>Settings</h1>
+      <form class="settings-form" id="preferencesForm">
+        <div class="form-group">
+          <label class="form-label">Role Keywords</label>
+          <input type="text" class="input-field" placeholder="e.g. Software Engineer, Product Manager, Data Scientist" id="roleKeywords">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Preferred Locations</label>
+          <select class="input-field" multiple id="preferredLocations">
+            <option value="Bangalore">Bangalore</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Pune">Pune</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Gurgaon">Gurgaon</option>
+            <option value="Noida">Noida</option>
+            <option value="Remote">Remote</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Work Mode</label>
+          <div class="checkbox-group">
+            <div class="checkbox-container">
+              <input type="checkbox" id="remoteMode" value="Remote">
+              <label for="remoteMode" class="checkbox-label">Remote</label>
+            </div>
+            <div class="checkbox-container">
+              <input type="checkbox" id="hybridMode" value="Hybrid">
+              <label for="hybridMode" class="checkbox-label">Hybrid</label>
+            </div>
+            <div class="checkbox-container">
+              <input type="checkbox" id="onsiteMode" value="Onsite">
+              <label for="onsiteMode" class="checkbox-label">Onsite</label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Experience Level</label>
+          <select class="input-field" id="experienceLevel">
+            <option value="">Select experience level</option>
+            <option value="Fresher">Fresher</option>
+            <option value="0-1">0-1 Years</option>
+            <option value="1-3">1-3 Years</option>
+            <option value="3-5">3-5 Years</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Skills</label>
+          <input type="text" class="input-field" placeholder="e.g. JavaScript, Python, React, Node.js" id="skills">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Minimum Match Score Threshold</label>
+          <input type="range" min="0" max="100" value="40" class="slider" id="minMatchScore">
+          <div class="slider-value">Value: <span id="minMatchScoreValue">40</span>%</div>
+        </div>
+        
+        <button type="button" class="btn btn-primary" onclick="savePreferencesFromForm()">Save Preferences</button>
+      </form>
+    </div>
+    
+    <!-- Saved Page (/saved) -->
+    <div class="page-content" id="saved-page" style="display: none;">
+      <h1>Saved</h1>
+      <div id="saved-jobs-container" class="jobs-container">
+        <!-- Saved jobs will be loaded here by JavaScript -->
+      </div>
+    </div>
+    
+    <!-- Digest Page (/digest) -->
+    <div class="page-content" id="digest-page" style="display: none;">
+      <h1>Digest</h1>
+      
+      <!-- Blocking message if no preferences -->
+      <div id="digestNoPrefsBanner" class="banner" style="display: none;">
+        Set preferences to generate a personalized digest.
+      </div>
+      
+      <!-- Generate digest button -->
+      <div class="digest-controls" style="margin-bottom: var(--spacing-md);">
+        <button class="btn btn-primary" id="generateDigestBtn" onclick="generateDigest()">Generate Today's 9AM Digest (Simulated)</button>
+        <button class="btn btn-secondary" id="copyDigestBtn" onclick="copyDigestToClipboard()" style="margin-left: var(--spacing-sm); display: none;">Copy Digest to Clipboard</button>
+        <button class="btn btn-secondary" id="emailDigestBtn" onclick="createEmailDraft()" style="margin-left: var(--spacing-sm); display: none;">Create Email Draft</button>
+      </div>
+      
+      <!-- Simulation note -->
+      <div class="simulation-note" style="font-size: var(--font-size-sm); color: var(--secondary-text-color); margin-bottom: var(--spacing-md);">
+        Demo Mode: Daily 9AM trigger simulated manually.
+      </div>
+      
+      <!-- Digest container -->
+      <div id="digestContainer" class="digest-card card" style="display: none;">
+        <div class="digest-header">
+          <h2>Top 10 Jobs For You — 9AM Digest</h2>
+          <p id="digestDate"></p>
+        </div>
+        <div id="digestJobsList" class="digest-jobs-list">
+          <!-- Jobs will be rendered here -->
+        </div>
+        <div class="digest-footer">
+          <p>This digest was generated based on your preferences.</p>
+          <!-- Recent status updates section -->
+          <div class="recent-status-updates">
+            <h3>Recent Status Updates</h3>
+            <div id="recentStatusUpdatesList">
+              <!-- Recent status updates will be rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- No matches message -->
+      <div id="digestNoMatches" class="empty-state" style="display: none;">
+        <h2>No matching roles today.</h2>
+        <p>Check again tomorrow.</p>
+      </div>
+    </div>
+    
+    <!-- Proof Page (/proof) -->
+    <div class="page-content" id="proof-page" style="display: none;">
+      <h1>Proof</h1>
+      <div class="empty-state">
+        <h2>Artifact Collection</h2>
+        <p>Placeholder for collecting proof of your job search activities.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // Job data (first 10 entries for brevity)
+    const jobsData = [
+      {
+        id: 1,
+        title: "SDE Intern",
+        company: "Amazon",
+        location: "Bangalore",
+        mode: "Hybrid",
+        experience: "Fresher",
+        skills: ["Java", "Python", "DSA"],
+        source: "LinkedIn",
+        postedDaysAgo: 0,
+        salaryRange: "₹20k–₹30k/month Internship",
+        applyUrl: "https://www.linkedin.com/jobs/view/sde-intern-at-amazon/",
+        description: "Join Amazon's internship program to work on cutting-edge technologies. You'll collaborate with experienced engineers to develop scalable solutions. This role offers hands-on experience with AWS services and cloud computing. Great opportunity for students pursuing computer science degrees."
+      },
+      {
+        id: 2,
+        title: "Graduate Engineer Trainee",
+        company: "Infosys",
+        location: "Chennai",
+        mode: "Onsite",
+        experience: "Fresher",
+        skills: ["Java", "SQL", "Testing"],
+        source: "Naukri",
+        postedDaysAgo: 1,
+        salaryRange: "3–5 LPA",
+        applyUrl: "https://www.naukri.com/job-details-graduate-engineer-trainee-infosys-123456789",
+        description: "Infosys Graduate Engineer Trainee program offers comprehensive training in software development. You'll work on diverse projects across various industries. Training includes agile methodologies, cloud technologies, and industry best practices. Ideal for fresh graduates looking to start their career in IT."
+      },
+      {
+        id: 3,
+        title: "Junior Backend Developer",
+        company: "Swiggy",
+        location: "Bangalore",
+        mode: "Hybrid",
+        experience: "0-1",
+        skills: ["Node.js", "Express", "MongoDB", "REST APIs"],
+        source: "LinkedIn",
+        postedDaysAgo: 0,
+        salaryRange: "6–10 LPA",
+        applyUrl: "https://www.linkedin.com/jobs/view/junior-backend-developer-at-swiggy/",
+        description: "Develop and maintain Swiggy's backend services to ensure seamless food delivery experience. Work with microservices architecture and distributed systems. Collaborate with frontend teams to integrate APIs. Opportunity to work with high-traffic systems and learn from experienced engineers."
+      },
+      {
+        id: 4,
+        title: "Frontend Intern",
+        company: "Flipkart",
+        location: "Bangalore",
+        mode: "Hybrid",
+        experience: "Fresher",
+        skills: ["React", "JavaScript", "HTML", "CSS"],
+        source: "LinkedIn",
+        postedDaysAgo: 2,
+        salaryRange: "₹25k–₹35k/month Internship",
+        applyUrl: "https://www.linkedin.com/jobs/view/frontend-intern-at-flipkart/",
+        description: "Internship opportunity to work on Flipkart's frontend team. Develop responsive user interfaces and improve customer experience. Work with modern JavaScript frameworks and tools. Learn about e-commerce platform challenges and solutions. Mentorship from senior developers."
+      },
+      {
+        id: 5,
+        title: "QA Intern",
+        company: "TCS",
+        location: "Pune",
+        mode: "Onsite",
+        experience: "Fresher",
+        skills: ["Manual Testing", "Automation", "Selenium", "JIRA"],
+        source: "Naukri",
+        postedDaysAgo: 1,
+        salaryRange: "₹18k–₹25k/month Internship",
+        applyUrl: "https://www.naukri.com/job-details-qa-intern-tcs-987654321",
+        description: "Quality assurance internship at TCS focusing on software testing methodologies. Learn manual and automated testing techniques. Work on enterprise applications and understand SDLC processes. Exposure to various testing tools and frameworks. Great learning opportunity for beginners."
+      },
+      {
+        id: 6,
+        title: "Data Analyst Intern",
+        company: "Accenture",
+        location: "Mumbai",
+        mode: "Hybrid",
+        experience: "Fresher",
+        skills: ["Python", "SQL", "Excel", "Tableau"],
+        source: "LinkedIn",
+        postedDaysAgo: 3,
+        salaryRange: "₹22k–₹30k/month Internship",
+        applyUrl: "https://www.linkedin.com/jobs/view/data-analyst-intern-at-accenture/",
+        description: "Data analysis internship working with Accenture's analytics team. Analyze business data to derive insights and recommendations. Work with various visualization tools and statistical methods. Learn about business intelligence and data-driven decision making. Mentorship from experienced analysts."
+      },
+      {
+        id: 7,
+        title: "Java Developer (0-1)",
+        company: "Cognizant",
+        location: "Hyderabad",
+        mode: "Onsite",
+        experience: "0-1",
+        skills: ["Java", "Spring Boot", "Hibernate", "MySQL"],
+        source: "Naukri",
+        postedDaysAgo: 0,
+        salaryRange: "4–7 LPA",
+        applyUrl: "https://www.naukri.com/job-details-java-developer-cognizant-112233445",
+        description: "Entry-level Java developer position at Cognizant. Develop enterprise applications using Java and Spring framework. Work on client projects across various domains. Learn industry-standard development practices and methodologies. Opportunity for certifications and skill development."
+      },
+      {
+        id: 8,
+        title: "Python Developer (Fresher)",
+        company: "Oracle",
+        location: "Bangalore",
+        mode: "Hybrid",
+        experience: "Fresher",
+        skills: ["Python", "Django", "Flask", "PostgreSQL"],
+        source: "LinkedIn",
+        postedDaysAgo: 2,
+        salaryRange: "7–12 LPA",
+        applyUrl: "https://www.linkedin.com/jobs/view/python-developer-fresher-oracle/",
+        description: "Oracle is seeking Python developers to work on enterprise software solutions. Develop scalable applications using Python frameworks. Work with databases and APIs to create robust systems. Learn from industry experts in a world-class technology environment. Opportunity to work on Oracle's global products."
+      },
+      {
+        id: 9,
+        title: "React Developer (1-3)",
+        company: "Freshworks",
+        location: "Chennai",
+        mode: "Hybrid",
+        experience: "1-3",
+        skills: ["React", "Redux", "JavaScript", "TypeScript"],
+        source: "LinkedIn",
+        postedDaysAgo: 1,
+        salaryRange: "10–18 LPA",
+        applyUrl: "https://www.linkedin.com/jobs/view/react-developer-1-3-years-freshworks/",
+        description: "Experienced React developer position at Freshworks. Build customer-facing interfaces for SaaS products. Work with design teams to implement pixel-perfect UIs. Contribute to component libraries and reusable modules. Be part of a fast-growing startup culture."
+      },
+      {
+        id: 10,
+        title: "DevOps Engineer",
+        company: "Wipro",
+        location: "Bangalore",
+        mode: "Onsite",
+        experience: "1-3",
+        skills: ["AWS", "Docker", "Kubernetes", "CI/CD"],
+        source: "Naukri",
+        postedDaysAgo: 4,
+        salaryRange: "8–14 LPA",
+        applyUrl: "https://www.naukri.com/job-details-devops-engineer-wipro-556677889",
+        description: "DevOps engineer position to manage Wipro's infrastructure and deployment pipelines. Work with cloud technologies and automation tools. Implement monitoring and alerting systems. Collaborate with development teams to optimize deployment processes. Learn latest DevOps practices and tools."
+      }
+    ];
+
+    // Helper function to get human-readable date
+    function getPostedDate(daysAgo) {
+      if (daysAgo === 0) return 'Today';
+      if (daysAgo === 1) return 'Yesterday';
+      return `${daysAgo} days ago`;
+    }
+
+    // Function to initialize saved jobs in localStorage if not present
+    function initSavedJobs() {
+      if (!localStorage.getItem('savedJobs')) {
+        localStorage.setItem('savedJobs', JSON.stringify([]));
+      }
+    }
+
+    // Function to save a job to localStorage
+    function saveJob(jobId) {
+      let savedJobs = JSON.parse(localStorage.getItem('savedJobs') || '[]');
+      if (!savedJobs.includes(jobId)) {
+        savedJobs.push(jobId);
+        localStorage.setItem('savedJobs', JSON.stringify(savedJobs));
+        return true;
+      }
+      return false;
+    }
+
+    // Function to remove a job from saved list
+    function removeSavedJob(jobId) {
+      let savedJobs = JSON.parse(localStorage.getItem('savedJobs') || '[]');
+      savedJobs = savedJobs.filter(id => id !== jobId);
+      localStorage.setItem('savedJobs', JSON.stringify(savedJobs));
+    }
+
+    // Function to check if a job is saved
+    function isJobSaved(jobId) {
+      const savedJobs = JSON.parse(localStorage.getItem('savedJobs') || '[]');
+      return savedJobs.includes(jobId);
+    }
+
+    // Function to get saved jobs
+    function getSavedJobs() {
+      const savedJobIds = JSON.parse(localStorage.getItem('savedJobs') || '[]');
+      return jobsData.filter(job => savedJobIds.includes(job.id));
+    }
+
+    // Function to save preferences to localStorage
+    function savePreferences(preferences) {
+      localStorage.setItem('jobTrackerPreferences', JSON.stringify(preferences));
+    }
+
+    // Function to load preferences from localStorage
+    function loadPreferences() {
+      const prefs = localStorage.getItem('jobTrackerPreferences');
+      return prefs ? JSON.parse(prefs) : null;
+    }
+
+    // Function to calculate match score for a job based on user preferences
+    function calculateMatchScore(job, preferences) {
+      if (!preferences) return 0;
+      
+      let score = 0;
+      
+      // Convert keywords to lowercase for comparison
+      const roleKeywords = preferences.roleKeywords ? preferences.roleKeywords.toLowerCase().split(',').map(k => k.trim()) : [];
+      const userSkills = preferences.skills ? preferences.skills.toLowerCase().split(',').map(s => s.trim()) : [];
+      
+      // +25 if any roleKeyword appears in job.title (case-insensitive)
+      if (roleKeywords.length > 0) {
+        const titleLower = job.title.toLowerCase();
+        if (roleKeywords.some(keyword => titleLower.includes(keyword))) {
+          score += 25;
+        }
+      }
+      
+      // +15 if any roleKeyword appears in job.description
+      if (roleKeywords.length > 0) {
+        const descLower = job.description.toLowerCase();
+        if (roleKeywords.some(keyword => descLower.includes(keyword))) {
+          score += 15;
+        }
+      }
+      
+      // +15 if job.location matches preferredLocations
+      if (preferences.preferredLocations && preferences.preferredLocations.includes(job.location)) {
+        score += 15;
+      }
+      
+      // +10 if job.mode matches preferredMode
+      if (preferences.preferredMode && preferences.preferredMode.includes(job.mode)) {
+        score += 10;
+      }
+      
+      // +10 if job.experience matches experienceLevel
+      if (preferences.experienceLevel && job.experience === preferences.experienceLevel) {
+        score += 10;
+      }
+      
+      // +15 if overlap between job.skills and user.skills (any match)
+      if (userSkills.length > 0) {
+        const jobSkills = job.skills.map(skill => skill.toLowerCase());
+        if (userSkills.some(userSkill => jobSkills.includes(userSkill))) {
+          score += 15;
+        }
+      }
+      
+      // +5 if postedDaysAgo <= 2
+      if (job.postedDaysAgo <= 2) {
+        score += 5;
+      }
+      
+      // +5 if source is LinkedIn
+      if (job.source === 'LinkedIn') {
+        score += 5;
+      }
+      
+      // Cap score at 100
+      return Math.min(score, 100);
+    }
+
+    // Function to get job status from localStorage
+    function getJobStatus(jobId) {
+      const statuses = JSON.parse(localStorage.getItem('jobTrackerStatus') || '{}');
+      return statuses[jobId] || 'Not Applied';
+    }
+
+    // Function to set job status in localStorage
+    function setJobStatus(jobId, status) {
+      const statuses = JSON.parse(localStorage.getItem('jobTrackerStatus') || '{}');
+      statuses[jobId] = status;
+      localStorage.setItem('jobTrackerStatus', JSON.stringify(statuses));
+      
+      // Add to recent status updates
+      addRecentStatusUpdate(jobId, status);
+    }
+
+    // Function to add recent status update
+    function addRecentStatusUpdate(jobId, status) {
+      const updates = JSON.parse(localStorage.getItem('recentStatusUpdates') || '[]');
+      const job = jobsData.find(j => j.id === jobId);
+      
+      if (job) {
+        const update = {
+          jobId: jobId,
+          title: job.title,
+          company: job.company,
+          status: status,
+          date: new Date().toISOString()
+        };
+        
+        updates.unshift(update); // Add to beginning
+        
+        // Keep only last 10 updates
+        if (updates.length > 10) {
+          updates.pop();
+        }
+        
+        localStorage.setItem('recentStatusUpdates', JSON.stringify(updates));
+      }
+    }
+
+    // Function to get recent status updates
+    function getRecentStatusUpdates() {
+      return JSON.parse(localStorage.getItem('recentStatusUpdates') || '[]');
+    }
+
+    // Function to show toast notification
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function navigateTo(page) {
+      // Hide all pages
+      const pages = document.querySelectorAll('.page-content, .landing-section');
+      pages.forEach(p => p.style.display = 'none');
+      
+      // Show selected page
+      if (page === 'home' || page === '') {
+        document.getElementById(`landing-page`).style.display = 'block';
+      } else {
+        document.getElementById(`${page}-page`).style.display = 'block';
+        
+        // Load page-specific content
+        if (page === 'dashboard') {
+          loadDashboardJobs();
+        } else if (page === 'saved') {
+          loadSavedJobs();
+        } else if (page === 'settings') {
+          loadPreferencesToForm();
+        } else if (page === 'digest') {
+          loadRecentStatusUpdates();
+        }
+      }
+      
+      // Update active nav link
+      const links = document.querySelectorAll('.nav-link');
+      links.forEach(link => link.classList.remove('active'));
+      
+      // Find the clicked element and mark it as active
+      if (event && event.target) {
+        event.target.classList.add('active');
+      }
+      
+      // Close mobile menu if open
+      document.getElementById('navLinks').classList.remove('active');
+    }
+    
+    function toggleMobileMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+    
+    function savePreferencesFromForm() {
+      const preferences = {
+        roleKeywords: document.getElementById('roleKeywords').value,
+        preferredLocations: Array.from(document.getElementById('preferredLocations').selectedOptions).map(option => option.value),
+        preferredMode: Array.from(document.querySelectorAll('#remoteMode, #hybridMode, #onsiteMode')).filter(cb => cb.checked).map(cb => cb.value),
+        experienceLevel: document.getElementById('experienceLevel').value,
+        skills: document.getElementById('skills').value,
+        minMatchScore: parseInt(document.getElementById('minMatchScore').value)
+      };
+      
+      savePreferences(preferences);
+      alert('Preferences saved successfully!');
+    }
+    
+    function loadPreferencesToForm() {
+      const preferences = loadPreferences();
+      if (preferences) {
+        document.getElementById('roleKeywords').value = preferences.roleKeywords || '';
+        
+        // Set selected options for multi-select
+        const locationSelect = document.getElementById('preferredLocations');
+        for (let i = 0; i < locationSelect.options.length; i++) {
+          if (preferences.preferredLocations && preferences.preferredLocations.includes(locationSelect.options[i].value)) {
+            locationSelect.options[i].selected = true;
+          } else {
+            locationSelect.options[i].selected = false;
+          }
+        }
+        
+        // Set checkboxes for work mode
+        document.getElementById('remoteMode').checked = preferences.preferredMode && preferences.preferredMode.includes('Remote');
+        document.getElementById('hybridMode').checked = preferences.preferredMode && preferences.preferredMode.includes('Hybrid');
+        document.getElementById('onsiteMode').checked = preferences.preferredMode && preferences.preferredMode.includes('Onsite');
+        
+        document.getElementById('experienceLevel').value = preferences.experienceLevel || '';
+        document.getElementById('skills').value = preferences.skills || '';
+        document.getElementById('minMatchScore').value = preferences.minMatchScore || 40;
+        document.getElementById('minMatchScoreValue').textContent = preferences.minMatchScore || 40;
+      }
+    }
+    
+    // Initialize saved jobs in localStorage
+    document.addEventListener('DOMContentLoaded', function() {
+      initSavedJobs();
+      
+      // Initially hide all pages except landing
+      document.querySelectorAll('.page-content').forEach(el => el.style.display = 'none');
+      // Landing page is shown by default
+      
+      // Set the first nav link as active initially
+      const firstNavLink = document.querySelector('.nav-link');
+      if (firstNavLink) {
+        firstNavLink.classList.add('active');
+      }
+      
+      // Add event listener for slider
+      const slider = document.getElementById('minMatchScore');
+      const sliderValue = document.getElementById('minMatchScoreValue');
+      if (slider && sliderValue) {
+        slider.addEventListener('input', function() {
+          sliderValue.textContent = this.value;
+        });
+      }
+    });
+    
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function(event) {
+      const navLinks = document.getElementById('navLinks');
+      const hamburger = document.getElementById('hamburger');
+      
+      if (window.innerWidth <= 768 && 
+          !navLinks.contains(event.target) && 
+          !hamburger.contains(event.target) &&
+          navLinks.classList.contains('active')) {
+        navLinks.classList.remove('active');
+      }
+    });
+    
+    // Job-related functions
+    function loadDashboardJobs() {
+      const dashboardContainer = document.getElementById('dashboard-jobs-container');
+      if (!dashboardContainer) return;
+      
+      // Check if preferences are set
+      const preferences = loadPreferences();
+      const banner = document.getElementById('preferencesBanner');
+      if (!preferences && banner) {
+        banner.style.display = 'block';
+      } else if (banner) {
+        banner.style.display = 'none';
+      }
+      
+      dashboardContainer.innerHTML = '';
+      
+      // Apply filters and sorting
+      let filteredJobs = [...jobsData];
+      
+      // Apply keyword filter
+      const keywordFilter = document.getElementById('keywordFilter').value.toLowerCase();
+      if (keywordFilter) {
+        filteredJobs = filteredJobs.filter(job => 
+          job.title.toLowerCase().includes(keywordFilter) || 
+          job.company.toLowerCase().includes(keywordFilter) ||
+          job.description.toLowerCase().includes(keywordFilter)
+        );
+      }
+      
+      // Apply location filter
+      const locationFilter = document.getElementById('locationFilter').value;
+      if (locationFilter) {
+        filteredJobs = filteredJobs.filter(job => 
+          job.location === locationFilter
+        );
+      }
+      
+      // Apply mode filter
+      const modeFilter = document.getElementById('modeFilter').value;
+      if (modeFilter) {
+        filteredJobs = filteredJobs.filter(job => 
+          job.mode === modeFilter
+        );
+      }
+      
+      // Apply experience filter
+      const experienceFilter = document.getElementById('experienceFilter').value;
+      if (experienceFilter) {
+        filteredJobs = filteredJobs.filter(job => 
+          job.experience === experienceFilter
+        );
+      }
+      
+      // Apply source filter
+      const sourceFilter = document.getElementById('sourceFilter').value;
+      if (sourceFilter) {
+        filteredJobs = filteredJobs.filter(job => 
+          job.source === sourceFilter
+        );
+      }
+      
+      // Apply status filter
+      const statusFilter = document.getElementById('statusFilter').value;
+      if (statusFilter) {
+        filteredJobs = filteredJobs.filter(job => 
+          getJobStatus(job.id) === statusFilter
+        );
+      }
+      
+      // Calculate match scores for all jobs
+      const jobsWithScores = filteredJobs.map(job => ({
+        ...job,
+        matchScore: preferences ? calculateMatchScore(job, preferences) : 0
+      }));
+      
+      // Apply "show only matches" filter
+      const showOnlyMatches = document.getElementById('showOnlyMatchesToggle').checked;
+      if (showOnlyMatches && preferences) {
+        const minMatchScore = preferences.minMatchScore || 40;
+        filteredJobs = jobsWithScores.filter(job => job.matchScore >= minMatchScore);
+      } else {
+        filteredJobs = jobsWithScores;
+      }
+      
+      // Apply sorting
+      const sortFilter = document.getElementById('sortFilter').value;
+      if (sortFilter === 'match-score') {
+        filteredJobs.sort((a, b) => b.matchScore - a.matchScore);
+      } else if (sortFilter === 'oldest') {
+        filteredJobs.sort((a, b) => a.postedDaysAgo - b.postedDaysAgo);
+      } else if (sortFilter === 'salary-high') {
+        filteredJobs.sort((a, b) => {
+          // Extract numeric value from salary range for comparison
+          const aVal = parseFloat(a.salaryRange.replace(/[^0-9.-]+/g, ""));
+          const bVal = parseFloat(b.salaryRange.replace(/[^0-9.-]+/g, ""));
+          return bVal - aVal;
+        });
+      } else if (sortFilter === 'salary-low') {
+        filteredJobs.sort((a, b) => {
+          // Extract numeric value from salary range for comparison
+          const aVal = parseFloat(a.salaryRange.replace(/[^0-9.-]+/g, ""));
+          const bVal = parseFloat(b.salaryRange.replace(/[^0-9.-]+/g, ""));
+          return aVal - bVal;
+        });
+      } else { // Default is 'latest'
+        filteredJobs.sort((a, b) => a.postedDaysAgo - b.postedDaysAgo);
+      }
+      
+      // Check if no jobs match the criteria
+      if (filteredJobs.length === 0) {
+        dashboardContainer.innerHTML = `
+          <div class="empty-state">
+            <h2>No roles match your criteria.</h2>
+            <p>Adjust filters or lower threshold.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      // Render filtered and sorted jobs
+      filteredJobs.forEach(job => {
+        // Create a temporary job object without the matchScore property for rendering
+        const jobForRender = {...job};
+        delete jobForRender.matchScore;
+        const jobCard = createJobCard(jobForRender);
+        dashboardContainer.appendChild(jobCard);
+      });
+    }
+    
+    function loadSavedJobs() {
+      const savedContainer = document.getElementById('saved-jobs-container');
+      if (!savedContainer) return;
+      
+      savedContainer.innerHTML = '';
+      
+      const savedJobs = getSavedJobs();
+      
+      if (savedJobs.length === 0) {
+        savedContainer.innerHTML = `
+          <div class="empty-state">
+            <h2>No saved jobs yet.</h2>
+            <p>Your saved opportunities will appear here.</p>
+          </div>
+        `;
+        return;
+      }
+      
+      savedJobs.forEach(job => {
+        const jobCard = createJobCard(job);
+        savedContainer.appendChild(jobCard);
+      });
+    }
+    
+    function createJobCard(job) {
+      // Calculate match score
+      const preferences = loadPreferences();
+      const matchScore = preferences ? calculateMatchScore(job, preferences) : 0;
+      
+      // Determine score badge class
+      let scoreClass = 'low';
+      if (matchScore >= 80) scoreClass = 'high';
+      else if (matchScore >= 60) scoreClass = 'medium';
+      else if (matchScore >= 40) scoreClass = 'neutral';
+      
+      // Get job status
+      const status = getJobStatus(job.id);
+      let statusClass = status.toLowerCase().replace(' ', '-');
+      if (statusClass === 'not-applied') statusClass = 'not-applied';
+      
+      const div = document.createElement('div');
+      div.className = 'job-card card';
+      div.innerHTML = `
+        <div class="job-card-header">
+          <h3>${job.title}</h3>
+          <span class="source-badge">${job.source}</span>
+        </div>
+        <div class="job-card-body">
+          <div class="job-company">${job.company}</div>
+          <div class="job-location-mode">
+            <span class="location">${job.location}</span>
+            <span class="mode">${job.mode}</span>
+          </div>
+          <div class="job-meta">
+            <span class="experience">${job.experience} Exp</span>
+            <span class="salary">${job.salaryRange}</span>
+            <span class="match-score ${scoreClass}">${matchScore}% Match</span>
+            <span class="status-badge ${statusClass}">${status}</span>
+          </div>
+          <div class="job-posted">Posted ${getPostedDate(job.postedDaysAgo)}</div>
+        </div>
+        <div class="job-card-actions">
+          <button class="btn btn-secondary" onclick="showJobModal(${job.id})">View</button>
+          <select class="input-field" onchange="changeJobStatus(${job.id}, this.value)">
+            <option value="Not Applied" ${status === 'Not Applied' ? 'selected' : ''}>Not Applied</option>
+            <option value="Applied" ${status === 'Applied' ? 'selected' : ''}>Applied</option>
+            <option value="Rejected" ${status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+            <option value="Selected" ${status === 'Selected' ? 'selected' : ''}>Selected</option>
+          </select>
+          <button class="btn btn-primary" onclick="applyToJob('${job.applyUrl}')">Apply</button>
+        </div>
+      `;
+      return div;
+    }
+    
+    function changeJobStatus(jobId, newStatus) {
+      setJobStatus(jobId, newStatus);
+      
+      // Show toast notification
+      showToast(`Status updated: ${newStatus}`);
+      
+      // Reload the dashboard to reflect the status change
+      if (document.getElementById('dashboard-page').style.display !== 'none') {
+        loadDashboardJobs();
+      }
+      
+      // Reload the saved page if it's visible
+      if (document.getElementById('saved-page').style.display !== 'none') {
+        loadSavedJobs();
+      }
+    }
+    
+    function showJobModal(jobId) {
+      const job = jobsData.find(j => j.id === jobId);
+      if (!job) return;
+      
+      const modalHtml = `
+        <div class="modal-overlay" onclick="closeJobModal()">
+          <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+              <h3>${job.title}</h3>
+              <span class="close-modal" onclick="closeJobModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+              <div class="modal-company">${job.company}</div>
+              <div class="modal-location">${job.location} • ${job.mode}</div>
+              <div class="modal-experience">${job.experience} Experience • ${job.salaryRange}</div>
+              <div class="modal-description">
+                <h4>Description</h4>
+                <p>${job.description}</p>
+              </div>
+              <div class="modal-skills">
+                <h4>Skills Required</h4>
+                <div class="skills-list">
+                  ${job.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeJobModal()">Close</button>
+                <button class="btn btn-primary" onclick="applyToJob('${job.applyUrl}')">Apply Now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Remove any existing modals
+      document.querySelectorAll('.modal-overlay').forEach(modal => modal.remove());
+      
+      // Add the new modal
+      document.body.insertAdjacentHTML('beforeend', modalHtml);
+    }
+    
+    function closeJobModal() {
+      const modal = document.querySelector('.modal-overlay');
+      if (modal) {
+        modal.remove();
+      }
+    }
+    
+    function toggleSaveJob(jobId, buttonElement) {
+      if (isJobSaved(jobId)) {
+        removeSavedJob(jobId);
+        buttonElement.textContent = 'Save';
+      } else {
+        saveJob(jobId);
+        buttonElement.textContent = 'Unsave';
+      }
+    }
+    
+    function applyToJob(url) {
+      window.open(url, '_blank');
+    }
+    
+    // Filter functions
+    function applyFilters() {
+      // For now, just reload dashboard jobs
+      if (document.getElementById('dashboard-page').style.display !== 'none') {
+        loadDashboardJobs();
+      }
+    }
+    
+    // Digest functions
+    function generateDigest() {
+      const preferences = loadPreferences();
+      
+      // Check if preferences are set
+      const noPrefsBanner = document.getElementById('digestNoPrefsBanner');
+      const digestContainer = document.getElementById('digestContainer');
+      const digestNoMatches = document.getElementById('digestNoMatches');
+      
+      if (!preferences) {
+        noPrefsBanner.style.display = 'block';
+        digestContainer.style.display = 'none';
+        digestNoMatches.style.display = 'none';
+        return;
+      } else {
+        noPrefsBanner.style.display = 'none';
+      }
+      
+      // Get today's date for digest key
+      const today = new Date();
+      const dateStr = formatDate(today);
+      const digestKey = `jobTrackerDigest_${dateStr}`;
+      
+      // Check if digest already exists for today
+      let digestJobs = JSON.parse(localStorage.getItem(digestKey));
+      
+      if (!digestJobs) {
+        // Calculate match scores for all jobs
+        let jobsWithScores = jobsData.map(job => ({
+          ...job,
+          matchScore: calculateMatchScore(job, preferences)
+        }));
+        
+        // Sort by matchScore descending, then by postedDaysAgo ascending
+        jobsWithScores.sort((a, b) => {
+          if (b.matchScore !== a.matchScore) {
+            return b.matchScore - a.matchScore;
+          }
+          return a.postedDaysAgo - b.postedDaysAgo;
+        });
+        
+        // Take top 10 jobs
+        digestJobs = jobsWithScores.slice(0, 10);
+        
+        // Store in localStorage
+        localStorage.setItem(digestKey, JSON.stringify(digestJobs));
+      }
+      
+      if (digestJobs.length === 0) {
+        // Show no matches message
+        digestContainer.style.display = 'none';
+        digestNoMatches.style.display = 'block';
+        
+        // Hide buttons
+        document.getElementById('copyDigestBtn').style.display = 'none';
+        document.getElementById('emailDigestBtn').style.display = 'none';
+      } else {
+        // Render the digest
+        renderDigest(digestJobs, dateStr);
+        
+        // Show digest and buttons
+        digestContainer.style.display = 'block';
+        digestNoMatches.style.display = 'none';
+        document.getElementById('copyDigestBtn').style.display = 'inline-block';
+        document.getElementById('emailDigestBtn').style.display = 'inline-block';
+      }
+    }
+    
+    function renderDigest(digestJobs, dateStr) {
+      const digestJobsList = document.getElementById('digestJobsList');
+      const digestDate = document.getElementById('digestDate');
+      
+      // Set the date in the header
+      digestDate.textContent = dateStr;
+      
+      // Clear the list
+      digestJobsList.innerHTML = '';
+      
+      // Add each job to the digest
+      digestJobs.forEach(job => {
+        const jobElement = document.createElement('div');
+        jobElement.className = 'digest-job';
+        
+        // Determine match score badge class
+        let scoreClass = 'low';
+        if (job.matchScore >= 80) scoreClass = 'high';
+        else if (job.matchScore >= 60) scoreClass = 'medium';
+        else if (job.matchScore >= 40) scoreClass = 'neutral';
+        
+        jobElement.innerHTML = `
+          <div class="digest-job-header">
+            <h3 class="digest-job-title">${job.title}</h3>
+            <span class="digest-job-match ${scoreClass}">${job.matchScore}% Match</span>
+          </div>
+          <div class="digest-job-company">${job.company}</div>
+          <div class="digest-job-details">
+            <span>${job.location}</span>
+            <span>${job.experience} Exp</span>
+            <span>${job.salaryRange}</span>
+          </div>
+          <div class="digest-job-actions">
+            <button class="btn btn-primary" onclick="applyToJob('${job.applyUrl}')">Apply Now</button>
+          </div>
+        `;
+        digestJobsList.appendChild(jobElement);
+      });
+    }
+    
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+    
+    function copyDigestToClipboard() {
+      const digestJobsList = document.getElementById('digestJobsList');
+      if (!digestJobsList.children.length) return;
+      
+      let digestText = 'Top 10 Jobs For You — 9AM Digest\\n\\n';
+      
+      for (let i = 0; i < digestJobsList.children.length; i++) {
+        const jobEl = digestJobsList.children[i];
+        const title = jobEl.querySelector('.digest-job-title').textContent;
+        const company = jobEl.querySelector('.digest-job-company').textContent;
+        const location = jobEl.querySelector('.digest-job-details').children[0].textContent;
+        const experience = jobEl.querySelector('.digest-job-details').children[1].textContent;
+        const salary = jobEl.querySelector('.digest-job-details').children[2].textContent;
+        const match = jobEl.querySelector('.digest-job-match').textContent;
+        
+        digestText += `${i + 1}. ${title}\\n   Company: ${company}\\n   Location: ${location}\\n   Experience: ${experience}\\n   Salary: ${salary}\\n   Match: ${match}\\n\\n`;
+      }
+      
+      digestText += 'This digest was generated based on your preferences.';
+      
+      navigator.clipboard.writeText(digestText).then(() => {
+        alert('Digest copied to clipboard!');
+      }).catch(err => {
+        console.error('Failed to copy: ', err);
+        alert('Failed to copy digest to clipboard.');
+      });
+    }
+    
+    function createEmailDraft() {
+      const digestJobsList = document.getElementById('digestJobsList');
+      if (!digestJobsList.children.length) return;
+      
+      let digestText = 'Top 10 Jobs For You — 9AM Digest\\n\\n';
+      
+      for (let i = 0; i < digestJobsList.children.length; i++) {
+        const jobEl = digestJobsList.children[i];
+        const title = jobEl.querySelector('.digest-job-title').textContent;
+        const company = jobEl.querySelector('.digest-job-company').textContent;
+        const location = jobEl.querySelector('.digest-job-details').children[0].textContent;
+        const experience = jobEl.querySelector('.digest-job-details').children[1].textContent;
+        const salary = jobEl.querySelector('.digest-job-details').children[2].textContent;
+        const match = jobEl.querySelector('.digest-job-match').textContent;
+        
+        digestText += `${i + 1}. ${title}\\n   Company: ${company}\\n   Location: ${location}\\n   Experience: ${experience}\\n   Salary: ${salary}\\n   Match: ${match}\\n\\n`;
+      }
+      
+      digestText += 'This digest was generated based on your preferences.';
+      
+      const subject = 'My 9AM Job Digest';
+      const body = encodeURIComponent(digestText);
+      
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${body}`;
+    }
+    
+    // Function to load recent status updates
+    function loadRecentStatusUpdates() {
+      const recentUpdatesList = document.getElementById('recentStatusUpdatesList');
+      if (!recentUpdatesList) return;
+      
+      const updates = getRecentStatusUpdates();
+      
+      if (updates.length === 0) {
+        recentUpdatesList.innerHTML = '<p>No recent status updates.</p>';
+        return;
+      }
+      
+      recentUpdatesList.innerHTML = '';
+      
+      updates.forEach(update => {
+        const updateElement = document.createElement('div');
+        updateElement.className = 'recent-status-item';
+        
+        // Format the date
+        const date = new Date(update.date);
+        const formattedDate = date.toLocaleDateString();
+        
+        updateElement.innerHTML = `
+          <div class="recent-status-title">${update.title}</div>
+          <div class="recent-status-info">
+            <span>${update.company}</span>
+            <span>${update.status}</span>
+            <span>${formattedDate}</span>
+          </div>
+        `;
+        recentUpdatesList.appendChild(updateElement);
+      });
+    }
+  </script>
+</body>
+</html>

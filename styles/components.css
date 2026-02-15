@@ -1,0 +1,239 @@
+/* KodNest Premium Build System - Component Styles */
+
+/* Buttons */
+.btn {
+  height: var(--button-height);
+  padding: 0 var(--spacing-md);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary {
+  background-color: var(--accent-color);
+  color: white;
+  border: 1px solid var(--accent-color);
+}
+
+.btn-primary:hover {
+  background-color: #a61414;
+  border-color: #a61414;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--accent-color);
+  border: 1px solid var(--accent-color);
+}
+
+.btn-secondary:hover {
+  background-color: var(--hover-color);
+}
+
+.btn-success {
+  background-color: var(--success-color);
+  color: white;
+  border: 1px solid var(--success-color);
+}
+
+.btn-success:hover {
+  background-color: #3cb371;
+  border-color: #3cb371;
+}
+
+.btn-warning {
+  background-color: var(--warning-color);
+  color: var(--primary-text-color);
+  border: 1px solid var(--warning-color);
+}
+
+.btn-warning:hover {
+  background-color: #ffcc33;
+  border-color: #ffcc33;
+}
+
+/* Cards */
+.card {
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  box-shadow: none;
+}
+
+/* Inputs */
+.input-field {
+  height: var(--input-height);
+  padding: 0 var(--spacing-sm);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background-color: var(--card-background);
+  transition: border-color var(--transition-fast);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.textarea-field {
+  padding: var(--spacing-sm);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-base);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background-color: var(--card-background);
+  min-height: 120px;
+  resize: vertical;
+  transition: border-color var(--transition-fast);
+}
+
+.textarea-field:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+/* Checkboxes */
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--spacing-xs);
+}
+
+.checkbox-container input[type="checkbox"] {
+  margin-right: var(--spacing-xs);
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  appearance: none;
+  position: relative;
+  cursor: pointer;
+}
+
+.checkbox-container input[type="checkbox"]:checked {
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.checkbox-container input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 6px;
+  height: 12px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox-label {
+  font-size: var(--font-size-base);
+  color: var(--primary-text-color);
+  cursor: pointer;
+}
+
+/* Status Badge */
+.status-badge {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: calc(var(--border-radius) * 2);
+  font-size: var(--font-size-sm);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.status-not-started {
+  background-color: #f0f0f0;
+  color: #666666;
+}
+
+.status-in-progress {
+  background-color: var(--warning-color);
+  color: var(--primary-text-color);
+}
+
+.status-shipped {
+  background-color: var(--success-color);
+  color: white;
+}
+
+/* Progress Indicator */
+.progress-indicator {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  color: var(--primary-text-color);
+}
+
+/* Proof Footer Checklist */
+.checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+  justify-content: center;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.checklist-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  appearance: none;
+  position: relative;
+  cursor: pointer;
+}
+
+.checklist-item input[type="checkbox"]:checked {
+  background-color: var(--success-color);
+  border-color: var(--success-color);
+}
+
+.checklist-item input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 6px;
+  height: 12px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.checklist-label {
+  font-size: var(--font-size-base);
+  color: var(--primary-text-color);
+}
+
+/* Prompt Box */
+.prompt-box {
+  background-color: var(--card-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-sm);
+  font-family: monospace;
+  font-size: var(--font-size-base);
+  white-space: pre-wrap;
+  overflow-x: auto;
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Copy Button */
+.copy-btn {
+  width: 100%;
+  margin-bottom: var(--spacing-xs);
+}
